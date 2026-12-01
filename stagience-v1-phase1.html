@@ -3771,7 +3771,7 @@
             // Group projects by month/year
             const grouped = {};
             filteredProjects.forEach(project => {
-                const date = project.start_date ? (() => { const d = project.start_date.split('-'); return new Date(d[0], d[1]-1, d[2]); })() : new Date();
+                const date = project.start_date ? (() => { const d = project.start_date.substring(0, 10).split('-'); return new Date(d[0], d[1]-1, d[2]); })() : new Date();
                 const monthYear = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
                 if (!grouped[monthYear]) {
                     grouped[monthYear] = [];
@@ -3781,8 +3781,9 @@
 
             // Sort months (most recent first)
             const sortedMonths = Object.keys(grouped).sort((a, b) => {
-                const dateA = new Date(grouped[a][0].start_date || new Date());
-                const dateB = new Date(grouped[b][0].start_date || new Date());
+                const parseD = s => { const d = (s || '').substring(0, 10).split('-'); return d.length === 3 ? new Date(d[0], d[1]-1, d[2]) : new Date(); };
+                const dateA = parseD(grouped[a][0].start_date);
+                const dateB = parseD(grouped[b][0].start_date);
                 return dateB - dateA;
             });
 
