@@ -3863,10 +3863,9 @@
             container.innerHTML = html;
 
             // Restore expanded state after re-render
-            expandedMonths.forEach(monthYear => {
-                const monthId = 'completed-' + monthYear.replace(/\s/g, '-');
-                const section = document.getElementById(`month-${monthId}`);
-                const toggle = document.getElementById(`toggle-${monthId}`);
+            expandedMonths.forEach(sectionId => {
+                const section = document.getElementById(`month-${sectionId}`);
+                const toggle = document.getElementById(`toggle-${sectionId}`);
                 if (section && toggle) {
                     section.style.display = 'flex';
                     toggle.style.transform = 'rotate(0deg)';
@@ -3888,31 +3887,30 @@
                 section.style.display = 'flex';
                 toggle.style.transform = 'rotate(0deg)';
                 toggle.textContent = '▼';
-                expandedMonths.add(monthYear);
+                expandedMonths.add(monthId);
             } else {
                 section.style.display = 'none';
                 toggle.style.transform = 'rotate(-90deg)';
                 toggle.textContent = '▶';
-                expandedMonths.delete(monthYear);
+                expandedMonths.delete(monthId);
             }
         }
 
-        function toggleMonthSection(monthYear) {
-            const monthId = 'completed-' + monthYear.replace(/\s/g, '-');
-            const section = document.getElementById(`month-${monthId}`);
-            const toggle = document.getElementById(`toggle-${monthId}`);
+        function toggleMonthSection(sectionId) {
+            const section = document.getElementById(`month-${sectionId}`);
+            const toggle = document.getElementById(`toggle-${sectionId}`);
             if (!section || !toggle) return;
 
             if (section.style.display === 'none') {
                 section.style.display = 'flex';
                 toggle.style.transform = 'rotate(0deg)';
                 toggle.textContent = '▼';
-                expandedMonths.add(monthYear);
+                expandedMonths.add(sectionId);
             } else {
                 section.style.display = 'none';
                 toggle.style.transform = 'rotate(-90deg)';
                 toggle.textContent = '▶';
-                expandedMonths.delete(monthYear);
+                expandedMonths.delete(sectionId);
             }
         }
 
