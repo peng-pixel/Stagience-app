@@ -2409,29 +2409,42 @@
         // Step 2: Color
         function renderStep2(container, nav) {
             container.innerHTML = `
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Name your item</h3>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px;">Item Name *</label>
+                    <input type="text" id="wizard-item-name" autocomplete="new-password" value="${wizardData.name || (wizardData.category ? wizardData.category + ' Item' : '')}" placeholder="e.g., Grey Sofa, Oak Coffee Table..." style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px;">
+                </div>
+            \`;
+            renderWizardNav(nav, true, true, () => {
+                wizardData.name = document.getElementById('wizard-item-name')?.value?.trim() || (wizardData.category + ' Item');
+                showWizardStep(3);
+            });
+        }
+        function renderStep3(container, nav) {
+            container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What color is this item?</h3>
                 <input type="text" id="wizard-color" autocomplete="new-password" placeholder="e.g., Navy Blue, Charcoal Gray, Ivory..." value="${wizardData.color || ''}" style="width: 100%; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px;">
             `;
             renderWizardNav(nav, true, true, () => {
                 wizardData.color = document.getElementById('wizard-color').value;
-                showWizardStep(3);
+                showWizardStep(4);
             });
         }
 
         // Step 3: Description
-        function renderStep3(container, nav) {
+        function renderStep4(container, nav) {
             container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Description</h3>
                 <input type="text" id="wizard-description" autocomplete="new-password" placeholder="e.g., Velvet sofa, Modern dining table, Abstract painting..." value="${wizardData.description || ''}" style="width: 100%; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px;">
             `;
             renderWizardNav(nav, true, true, () => {
                 wizardData.description = document.getElementById('wizard-description').value;
-                showWizardStep(4);
+                showWizardStep(5);
             });
         }
 
         // Step 4: ID/Code Number
-        function renderStep4(container, nav) {
+        function renderStep5(container, nav) {
             container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">ID/Code Number (Optional)</h3>
                 <input type="text" id="wizard-id-code" autocomplete="new-password" placeholder="e.g., INV-001, SKU-12345..." value="${wizardData.id_code || ''}" style="width: 100%; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px;">
@@ -2439,12 +2452,12 @@
             `;
             renderWizardNav(nav, true, true, () => {
                 wizardData.id_code = document.getElementById('wizard-id-code').value;
-                showWizardStep(5);
+                showWizardStep(6);
             });
         }
 
         // Step 5: Condition
-        function renderStep5(container, nav) {
+        function renderStep6(container, nav) {
             container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What condition is it in?</h3>
                 <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -2491,11 +2504,11 @@
 
         function selectCondition(condition) {
             wizardData.condition = condition;
-            showWizardStep(6);
+            showWizardStep(7);
         }
 
         // Step 6: Status
-        function renderStep6(container, nav) {
+        function renderStep7(container, nav) {
             container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What's the current status?</h3>
                 <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -2533,11 +2546,11 @@
 
         function selectStatus(status) {
             wizardData.status = status;
-            showWizardStep(7);
+            showWizardStep(8);
         }
 
         // Step 7: Location
-        function renderStep7(container, nav) {
+        function renderStep8(container, nav) {
             const locationOptions = (userLocations || []).map(l => `<option value="${l.name}" ${wizardData.location === l.name ? 'selected' : ''}>${l.name}</option>`).join('');
             const noLocationsMsg = (!userLocations || userLocations.length === 0)
                 ? '<div style="background:#f3eadf;border:1.5px solid #b9774f;border-radius:10px;padding:14px;margin-bottom:16px;font-size:13px;color:#6b7280;">No locations set up yet. <button type="button" onclick="showLocationsFromWizard()" style="color:#7b3a5a;font-weight:700;background:none;border:none;cursor:pointer;text-decoration:underline;">Add locations first</button></div>'
@@ -2549,6 +2562,17 @@
                     <option value="">Select location...</option>
                     ${locationOptions}
                 </select>
+            <div style="margin-top: 20px;">
+                <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #6b7280;">Which room is this for? <span style="font-weight:400;font-size:14px;">(Optional)</span></h3>
+                <textarea id="wizard-room" autocomplete="new-password" placeholder="e.g., Living Room, Primary Bedroom..." rows="2" style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px; margin-bottom: 12px;">${wizardData.room || ''}</textarea>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button type="button" onclick="document.getElementById('wizard-room').value='Living Room'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Living Room</button>
+                    <button type="button" onclick="document.getElementById('wizard-room').value='Dining Room'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Dining Room</button>
+                    <button type="button" onclick="document.getElementById('wizard-room').value='Primary Bedroom'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Primary Bedroom</button>
+                    <button type="button" onclick="document.getElementById('wizard-room').value='Kitchen'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Kitchen</button>
+                    <button type="button" onclick="document.getElementById('wizard-room').value='Office'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Office</button>
+                </div>
+            </div>
             `;
             renderWizardNav(nav, true, true, () => {
                 const loc = document.getElementById('wizard-location').value;
@@ -2557,32 +2581,33 @@
                     return;
                 }
                 wizardData.location = loc;
-                showWizardStep(8);
+                wizardData.room = document.getElementById('wizard-room')?.value || '';
+                showWizardStep(9);
             });
         }
 
         function showLocationsFromWizard() {
             // Show manage locations modal WITHOUT cancelling the wizard
-            // When modal closes, refresh step 7 with new locations
+            // When modal closes, refresh step 8 with new locations
             document.getElementById('manage-locations-modal').classList.add('active');
             renderLocationsList();
             loadUserLocations().then(() => renderLocationsList());
         }
 
         // Step 8: Purchase Date
-        function renderStep8(container, nav) {
+        function renderStep9(container, nav) {
             container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">When was this purchased?</h3>
                 <input type="date" id="wizard-purchase-date" value="${wizardData.purchase_date || ''}" style="width: 100%; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px;">
             `;
             renderWizardNav(nav, true, true, () => {
                 wizardData.purchase_date = document.getElementById('wizard-purchase-date').value;
-                showWizardStep(9);
+                showWizardStep(10);
             });
         }
 
         // Step 9: Purchased From
-        function renderStep9(container, nav) {
+        function renderStep10(container, nav) {
             container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Where was this purchased?</h3>
                 <input type="text" id="wizard-purchased-from" autocomplete="new-password" placeholder="e.g., West Elm, IKEA, HomeSense, Amazon..." value="${wizardData.purchased_from || ''}" style="width: 100%; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px; margin-bottom: 16px;">
@@ -2596,12 +2621,12 @@
             `;
             renderWizardNav(nav, true, true, () => {
                 wizardData.purchased_from = document.getElementById('wizard-purchased-from').value;
-                showWizardStep(10);
+                showWizardStep(11);
             });
         }
 
         // Step 10: Cost
-        function renderStep10(container, nav) {
+        function renderStep11(container, nav) {
             container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What was the purchase cost?</h3>
                 <div style="position: relative;">
@@ -2611,36 +2636,11 @@
             `;
             renderWizardNav(nav, true, true, () => {
                 wizardData.purchase_cost = document.getElementById('wizard-cost').value;
-                showWizardStep(11);
-            });
-        }
-
-        // Step 11: Room + Item Name (Final Step)
-        function renderStep11(container, nav) {
-            container.innerHTML = `
-                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Almost done! Name your item</h3>
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px;">Item Name *</label>
-                    <input type="text" id="wizard-item-name" autocomplete="new-password" value="${wizardData.name || (wizardData.category ? wizardData.category + ' Item' : '')}" placeholder="e.g., Grey Sofa, Oak Coffee Table..." style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px;">
-                </div>
-                <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #6b7280;">Which room is this for? (Optional)</h3>
-                <textarea id="wizard-room" autocomplete="new-password" placeholder="e.g., Living Room, Primary Bedroom..." rows="2" style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px; margin-bottom: 12px;">${wizardData.room || ''}</textarea>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                    <button type="button" onclick="document.getElementById('wizard-room').value='Living Room'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Living Room</button>
-                    <button type="button" onclick="document.getElementById('wizard-room').value='Dining Room'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Dining Room</button>
-                    <button type="button" onclick="document.getElementById('wizard-room').value='Primary Bedroom'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Primary Bedroom</button>
-                    <button type="button" onclick="document.getElementById('wizard-room').value='Kitchen'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Kitchen</button>
-                    <button type="button" onclick="document.getElementById('wizard-room').value='Office'" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; font-size: 14px;">Office</button>
-                </div>
-            `;
-            renderWizardNav(nav, true, true, () => {
-                wizardData.name = document.getElementById('wizard-item-name')?.value?.trim() || (wizardData.category + ' Item');
-                wizardData.room = document.getElementById('wizard-room')?.value || '';
                 showWizardStep(12);
             });
         }
 
-        // Step 12: Photo (optional)
+        // Step 11: Room + Item Name (Final Step)
         function renderStep12(container, nav) {
             container.innerHTML = `
                 <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Add a photo <span style="font-weight:400;color:#6b7280;font-size:15px;">(Optional)</span></h3>
@@ -7815,10 +7815,10 @@
             document.getElementById('manage-locations-modal').classList.remove('active');
             document.getElementById('new-location-input').value = '';
             populateLocationDropdowns();
-            // If wizard is open, refresh step 7 so new locations appear immediately
+            // If wizard is open, refresh step 8 so new locations appear immediately
             const wizardModal = document.getElementById('wizard-modal');
             if (wizardModal && wizardModal.classList.contains('active')) {
-                showWizardStep(7);
+                showWizardStep(8);
             } else {
                 renderInventory();
             }
