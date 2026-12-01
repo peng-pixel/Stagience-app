@@ -3848,9 +3848,12 @@
                 html += `<div id="month-status-completed" style="display: none; flex-direction: column; gap: 0;">`;
                 sortedMonths.forEach(monthYear => {
                     const monthId = 'completed-' + monthYear.replace(/\s/g, '-');
-                    html += `<div style="margin-bottom: 20px;">`;
-                    html += `<div style="font-size: 13px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 4px 8px; border-bottom: 1px solid #e5e7eb; margin-bottom: 10px;">${monthYear}</div>`;
-                    html += `<div style="display: flex; flex-direction: column; gap: 12px;">`;
+                    html += `<div style="margin-bottom: 16px;">`;
+                    html += `<div onclick="toggleMonthSection('${monthYear}')" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 8px 4px; border-bottom: 1px solid #e5e7eb; margin-bottom: 10px; user-select: none;">`;
+                    html += `<span style="font-size: 13px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em;">${monthYear}</span>`;
+                    html += `<span id="toggle-${monthId}" style="font-size: 11px; color: #9ca3af; transform: rotate(-90deg); display: inline-block; transition: transform 0.2s;">▶</span>`;
+                    html += `</div>`;
+                    html += `<div id="month-${monthId}" style="display: none; flex-direction: column; gap: 12px;">`;
                     html += completedGrouped[monthYear].map(renderProjectCard).join('');
                     html += `</div></div>`;
                 });
@@ -3860,9 +3863,10 @@
             container.innerHTML = html;
 
             // Restore expanded state after re-render
-            expandedMonths.forEach(sectionId => {
-                const section = document.getElementById(`month-${sectionId}`);
-                const toggle = document.getElementById(`toggle-${sectionId}`);
+            expandedMonths.forEach(monthYear => {
+                const monthId = 'completed-' + monthYear.replace(/\s/g, '-');
+                const section = document.getElementById(`month-${monthId}`);
+                const toggle = document.getElementById(`toggle-${monthId}`);
                 if (section && toggle) {
                     section.style.display = 'flex';
                     toggle.style.transform = 'rotate(0deg)';
@@ -3874,7 +3878,7 @@
         const expandedMonths = new Set();
 
         function toggleMonthSection(monthYear) {
-            const monthId = monthYear.replace(/\s/g, '-');
+            const monthId = 'completed-' + monthYear.replace(/\s/g, '-');
             const section = document.getElementById(`month-${monthId}`);
             const toggle = document.getElementById(`toggle-${monthId}`);
 
