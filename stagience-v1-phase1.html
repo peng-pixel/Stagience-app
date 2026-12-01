@@ -3768,25 +3768,6 @@
                 return;
             }
 
-            // Group projects by month/year
-            const grouped = {};
-            filteredProjects.forEach(project => {
-                const date = project.start_date ? (() => { const d = project.start_date.substring(0, 10).split('-'); return new Date(d[0], d[1]-1, d[2]); })() : new Date();
-                const monthYear = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
-                if (!grouped[monthYear]) {
-                    grouped[monthYear] = [];
-                }
-                grouped[monthYear].push(project);
-            });
-
-            // Sort months (most recent first)
-            const sortedMonths = Object.keys(grouped).sort((a, b) => {
-                const parseD = s => { const d = (s || '').substring(0, 10).split('-'); return d.length === 3 ? new Date(d[0], d[1]-1, d[2]) : new Date(); };
-                const dateA = parseD(grouped[a][0].start_date);
-                const dateB = parseD(grouped[b][0].start_date);
-                return dateB - dateA;
-            });
-
             const statusColors = {
                 'active': 'background: #dcfce7; color: #166534;',
                 'consult-only': 'background: #fef3c7; color: #92400e;',
@@ -3801,64 +3782,89 @@
                 'completed': 'Completed'
             };
 
-            container.innerHTML = sortedMonths.map(monthYear => `
-                <div style="margin-bottom: 32px;">
-                    <!-- Month Header -->
-                    <div onclick="toggleMonthSection('${monthYear}')" style="display: flex; align-items: center; gap: 12px; padding: 16px; background: white; border: 2px solid #e5e7eb; border-radius: 12px; cursor: pointer; margin-bottom: 16px; transition: all 0.2s;" onmouseover="this.style.borderColor='#7b3a5a'" onmouseout="this.style.borderColor='#e5e7eb'">
-                        <span id="toggle-${monthYear.replace(/\s/g, '-')}" style="font-size: 20px; transition: transform 0.2s; transform: rotate(-90deg);">▶</span>
-                        <h3 style="font-size: 18px; font-weight: 700; flex: 1;">${monthYear}</h3>
-                        <span style="color: #6b7280; font-size: 14px;">${grouped[monthYear].length} project${grouped[monthYear].length !== 1 ? 's' : ''}</span>
+            // Helper: render a single project card
+            const renderProjectCard = project => `
+                <div onclick="openProjectDetail(${project.id})" style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 20px; transition: all 0.2s; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;" onmouseover="this.style.borderColor='#d1d5db'" onmouseout="this.style.borderColor='#e5e7eb'">
+                    <div style="flex: 1; min-width: 0;">
+                        <h3 style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">${project.name}</h3>
+                        ${project.address ? `<p style="color: #6b7280; font-size: 13px; margin-bottom: 4px;">📍 ${project.address}</p>` : ''}
+                        ${project.start_date ? `<p style="color: #6b7280; font-size: 13px;">Stage: ${(() => { const d = project.start_date.substring(0,10).split('-'); return new Date(d[0], d[1]-1, d[2]).toLocaleDateString(); })()}</p>` : ''}
+                        ${project.end_date ? `<p style="color: #6b7280; font-size: 13px;">Destage: ${(() => { const d = project.end_date.substring(0,10).split('-'); return new Date(d[0], d[1]-1, d[2]).toLocaleDateString(); })()}</p>` : ''}
                     </div>
-
-                    <!-- Projects List -->
-                    <div id="month-${monthYear.replace(/\s/g, '-')}" style="display: none; flex-direction: column; gap: 12px;">
-                        ${grouped[monthYear].map(project => `
-                            <div onclick="openProjectDetail(${project.id})" style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 20px; transition: all 0.2s; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;" onmouseover="this.style.borderColor='#d1d5db'" onmouseout="this.style.borderColor='#e5e7eb'">
-                                <!-- Left: Project Info -->
-                                <div style="flex: 1; min-width: 0;">
-                                    <h3 style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">${project.name}</h3>
-                                    ${project.address ? `
-                                        <p style="color: #6b7280; font-size: 13px; margin-bottom: 4px;">
-                                            📍 ${project.address}
-                                        </p>
-                                    ` : ''}
-                                    ${project.start_date ? `
-                                        <p style="color: #6b7280; font-size: 13px;">
-                                            Stage: ${(() => { const d = project.start_date.split('-'); return new Date(d[0], d[1]-1, d[2]).toLocaleDateString(); })()}
-                                        </p>
-                                    ` : ''}
-                                    ${project.end_date ? `
-                                        <p style="color: #6b7280; font-size: 13px;">
-                                            Destage: ${(() => { const d = project.end_date.split('-'); return new Date(d[0], d[1]-1, d[2]).toLocaleDateString(); })()}
-                                        </p>
-                                    ` : ''}
-                                </div>
-                                
-                                <!-- Right: Status Badge + Action Buttons -->
-                                <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
-                                    <span style="padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; ${statusColors[project.status] || statusColors['active']}">${statusLabels[project.status] || 'Active'}</span>
-                                    
-                                    <button onclick="event.stopPropagation(); editProject(${project.id})" title="Edit" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.2s;" onmouseover="this.style.background='rgba(123,58,90,0.06)'" onmouseout="this.style.background='white'">
-                                        ✏️
-                                    </button>
-                                    
-                                    <button onclick="event.stopPropagation(); deleteProject(${project.id})" title="Delete" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.2s;" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='white'">
-                                        ✕
-                                    </button>
-                                </div>
-                            </div>
-                        `).join('')}
+                    <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                        <span style="padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; ${statusColors[project.status] || statusColors['active']}">${statusLabels[project.status] || 'Active'}</span>
+                        <button onclick="event.stopPropagation(); editProject(${project.id})" title="Edit" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.2s;" onmouseover="this.style.background='rgba(123,58,90,0.06)'" onmouseout="this.style.background='white'">✏️</button>
+                        <button onclick="event.stopPropagation(); deleteProject(${project.id})" title="Delete" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.2s;" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='white'">✕</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+
+            // Helper: render a collapsible section header
+            const renderSectionHeader = (sectionId, label, count) => `
+                <div onclick="toggleMonthSection('${sectionId}')" style="display: flex; align-items: center; gap: 12px; padding: 16px; background: white; border: 2px solid #e5e7eb; border-radius: 12px; cursor: pointer; margin-bottom: 16px; transition: all 0.2s;" onmouseover="this.style.borderColor='#7b3a5a'" onmouseout="this.style.borderColor='#e5e7eb'">
+                    <span id="toggle-${sectionId}" style="font-size: 20px; transition: transform 0.2s; transform: rotate(-90deg);">▶</span>
+                    <h3 style="font-size: 18px; font-weight: 700; flex: 1;">${label}</h3>
+                    <span style="color: #6b7280; font-size: 14px;">${count} project${count !== 1 ? 's' : ''}</span>
+                </div>
+            `;
+
+            // --- Group by status (non-completed) ---
+            const statusOrder = ['active', 'consult-only', 'pending'];
+            const statusIcons = { 'active': '🟢', 'consult-only': '📋', 'pending': '⏳' };
+            const statusDisplayNames = { 'active': 'Active', 'consult-only': 'Consult Only', 'pending': 'Pending' };
+
+            let html = '';
+
+            statusOrder.forEach(status => {
+                const group = filteredProjects.filter(p => p.status === status);
+                if (group.length === 0) return;
+                const sectionId = 'status-' + status;
+                html += `<div style="margin-bottom: 32px;">`;
+                html += renderSectionHeader(sectionId, `${statusIcons[status]} ${statusDisplayNames[status]}`, group.length);
+                html += `<div id="month-${sectionId}" style="display: none; flex-direction: column; gap: 12px;">`;
+                html += group.map(renderProjectCard).join('');
+                html += `</div></div>`;
+            });
+
+            // --- Completed: group by month ---
+            const completed = filteredProjects.filter(p => p.status === 'completed');
+            if (completed.length > 0) {
+                const parseD = s => { const d = (s || '').substring(0, 10).split('-'); return d.length === 3 ? new Date(d[0], d[1]-1, d[2]) : null; };
+                const completedGrouped = {};
+                completed.forEach(project => {
+                    const date = project.start_date ? parseD(project.start_date) : null;
+                    const monthYear = date ? date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' }) : 'No Date';
+                    if (!completedGrouped[monthYear]) completedGrouped[monthYear] = [];
+                    completedGrouped[monthYear].push(project);
+                });
+                const sortedMonths = Object.keys(completedGrouped).sort((a, b) => {
+                    if (a === 'No Date') return 1;
+                    if (b === 'No Date') return -1;
+                    return new Date(b) - new Date(a);
+                });
+
+                html += `<div style="margin-bottom: 32px;">`;
+                html += renderSectionHeader('status-completed', '✅ Completed', completed.length);
+                html += `<div id="month-status-completed" style="display: none; flex-direction: column; gap: 0;">`;
+                sortedMonths.forEach(monthYear => {
+                    const monthId = 'completed-' + monthYear.replace(/\s/g, '-');
+                    html += `<div style="margin-bottom: 20px;">`;
+                    html += `<div style="font-size: 13px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 4px 8px; border-bottom: 1px solid #e5e7eb; margin-bottom: 10px;">${monthYear}</div>`;
+                    html += `<div style="display: flex; flex-direction: column; gap: 12px;">`;
+                    html += completedGrouped[monthYear].map(renderProjectCard).join('');
+                    html += `</div></div>`;
+                });
+                html += `</div></div>`;
+            }
+
+            container.innerHTML = html;
 
             // Restore expanded state after re-render
-            expandedMonths.forEach(monthYear => {
-                const monthId = monthYear.replace(/\s/g, '-');
-                const section = document.getElementById(`month-${monthId}`);
-                const toggle = document.getElementById(`toggle-${monthId}`);
+            expandedMonths.forEach(sectionId => {
+                const section = document.getElementById(`month-${sectionId}`);
+                const toggle = document.getElementById(`toggle-${sectionId}`);
                 if (section && toggle) {
-                    section.style.display = 'grid';
+                    section.style.display = 'flex';
                     toggle.style.transform = 'rotate(0deg)';
                     toggle.textContent = '▼';
                 }
@@ -3873,7 +3879,7 @@
             const toggle = document.getElementById(`toggle-${monthId}`);
 
             if (section.style.display === 'none') {
-                section.style.display = 'grid';
+                section.style.display = 'flex';
                 toggle.style.transform = 'rotate(0deg)';
                 toggle.textContent = '▼';
                 expandedMonths.add(monthYear);
