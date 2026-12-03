@@ -2409,9 +2409,9 @@
         // Step 2: Color
         function renderStep2(container, nav) {
             container.innerHTML = `
-                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Name your item</h3>
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Name your item <span style="color: #dc2626;">*</span></h3>
                 <div style="margin-bottom: 20px;">
-                    <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px;">Item Name *</label>
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px;">Item Name</label>
                     <input type="text" id="wizard-item-name" autocomplete="new-password" value="${wizardData.name || (wizardData.category ? wizardData.category + ' Item' : '')}" placeholder="e.g., Grey Sofa, Oak Coffee Table..." style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px;">
                 </div>
             `;
