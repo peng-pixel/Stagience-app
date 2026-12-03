@@ -2359,7 +2359,7 @@
         // Step 1: Item Type
         function renderStep1(container, nav) {
             container.innerHTML = `
-                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What type of item is this?</h3>
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What type of item is this? <span style="color: #dc2626;">*</span></h3>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div onclick="selectItemType('Seating')" style="padding: 24px; border: 2px solid #e5e7eb; border-radius: 16px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#B08A5A'" onmouseout="this.style.borderColor='#e5e7eb'">
                         <div style="font-size: 32px; margin-bottom: 8px;">🛋️</div>
@@ -2459,7 +2459,7 @@
         // Step 5: Condition
         function renderStep6(container, nav) {
             container.innerHTML = `
-                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What condition is it in?</h3>
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What condition is it in? <span style="color: #dc2626;">*</span></h3>
                 <div style="display: flex; flex-direction: column; gap: 12px;">
                     <div onclick="selectCondition('New')" style="padding: 20px; border: 2px solid #e5e7eb; border-radius: 12px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#B08A5A'" onmouseout="this.style.borderColor='#e5e7eb'">
                         <div style="display: flex; align-items: center; gap: 12px;">
@@ -2510,7 +2510,7 @@
         // Step 6: Status
         function renderStep7(container, nav) {
             container.innerHTML = `
-                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What's the current status?</h3>
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">What's the current status? <span style="color: #dc2626;">*</span></h3>
                 <div style="display: flex; flex-direction: column; gap: 12px;">
                     <div onclick="selectStatus('IN')" style="padding: 20px; border: 2px solid #e5e7eb; border-radius: 12px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#B08A5A'" onmouseout="this.style.borderColor='#e5e7eb'">
                         <div style="display: flex; align-items: center; gap: 12px;">
@@ -2556,7 +2556,7 @@
                 ? '<div style="background:#f3eadf;border:1.5px solid #b9774f;border-radius:10px;padding:14px;margin-bottom:16px;font-size:13px;color:#6b7280;">No locations set up yet. <button type="button" onclick="showLocationsFromWizard()" style="color:#7b3a5a;font-weight:700;background:none;border:none;cursor:pointer;text-decoration:underline;">Add locations first</button></div>'
                 : '';
             container.innerHTML = `
-                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">Where is this item located?</h3>
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">Where is this item located? <span style="color: #dc2626;">*</span></h3>
                 ${noLocationsMsg}
                 <select id="wizard-location" style="width: 100%; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px;">
                     <option value="">Select location...</option>
