@@ -725,6 +725,7 @@
                         <option value="Art">🖼️ Art</option>
                         <option value="Rugs">🔲 Rugs</option>
                         <option value="Beds">🛏️ Beds</option>
+                        <option value="Accessories">🧣 Accessories</option>
                     </select>
                 </div>
 
@@ -1095,6 +1096,10 @@
                         <label style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 2px solid #e5e7eb; border-radius: 10px; cursor: pointer;">
                             <input type="checkbox" id="filter-beds" checked>
                             <span>🛏️ Beds</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 2px solid #e5e7eb; border-radius: 10px; cursor: pointer;">
+                            <input type="checkbox" id="filter-accessories" checked>
+                            <span>🧣 Accessories</span>
                         </label>
                     </div>
                 </div>
@@ -1863,7 +1868,7 @@
         let currentInventoryLocationFilter = 'all'; // 'all' or specific location
         let inventoryFilters = {
             statuses: ['IN', 'OUT', 'HOLD'],
-            categories: ['Seating', 'Tables', 'Lighting', 'Decor', 'Art', 'Rugs', 'Beds'],
+            categories: ['Seating', 'Tables', 'Lighting', 'Decor', 'Art', 'Rugs', 'Beds', 'Accessories'],
             search: '',
             room: ''
         };
@@ -1959,7 +1964,8 @@
                 'Decor': '🎨',
                 'Art': '🖼️',
                 'Rugs': '🔲',
-                'Beds': '🛏️'
+                'Beds': '🛏️',
+                'Accessories': '🧣'
             };
 
             container.innerHTML = `
@@ -2397,6 +2403,11 @@
                         <div style="font-size: 32px; margin-bottom: 8px;">🛏️</div>
                         <div style="font-weight: 700; margin-bottom: 4px;">Beds</div>
                         <div style="font-size: 13px; color: #6b7280;">Frames, headboards, mattresses</div>
+                    </div>
+                    <div onclick="selectItemType('Accessories')" style="padding: 24px; border: 2px solid #e5e7eb; border-radius: 16px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#B08A5A'" onmouseout="this.style.borderColor='#e5e7eb'">
+                        <div style="font-size: 32px; margin-bottom: 8px;">🧣</div>
+                        <div style="font-weight: 700; margin-bottom: 4px;">Accessories</div>
+                        <div style="font-size: 13px; color: #6b7280;">Throw cushions, blankets</div>
                     </div>
                 </div>
             `;
@@ -3142,7 +3153,8 @@
                 'Decor': '🎨',
                 'Art': '🖼️',
                 'Rugs': '🔲',
-                'Beds': '🛏️'
+                'Beds': '🛏️',
+                'Accessories': '🧣'
             };
             
             const statusColors = {
@@ -3606,7 +3618,7 @@
             const { error } = await supabase.from('inventory').delete().in('id', selectedIds);
             if (error) { alert('Error deleting items: ' + error.message); return; }
             currentInventoryStatusFilter = 'all';
-            inventoryFilters = { statuses: ['IN', 'OUT', 'HOLD'], categories: ['Seating', 'Tables', 'Lighting', 'Decor', 'Art', 'Rugs', 'Beds'], search: '', room: '' };
+            inventoryFilters = { statuses: ['IN', 'OUT', 'HOLD'], categories: ['Seating', 'Tables', 'Lighting', 'Decor', 'Art', 'Rugs', 'Beds', 'Accessories'], search: '', room: '' };
             clearSelection(); await loadInventory();
         }
 
@@ -3618,7 +3630,7 @@
                 const { error } = await supabase.from('inventory').delete().in('id', selectedIds);
                 if (error) { alert('Error deleting items: ' + error.message); return; }
                 currentInventoryStatusFilter = 'all';
-                inventoryFilters = { statuses: ['IN', 'OUT', 'HOLD'], categories: ['Seating', 'Tables', 'Lighting', 'Decor', 'Art', 'Rugs', 'Beds'], search: '', room: '' };
+                inventoryFilters = { statuses: ['IN', 'OUT', 'HOLD'], categories: ['Seating', 'Tables', 'Lighting', 'Decor', 'Art', 'Rugs', 'Beds', 'Accessories'], search: '', room: '' };
                 clearSelection(); await loadInventory(); return;
             }
             if (!confirm('Are you sure you want to delete this item?')) return;
@@ -3661,6 +3673,7 @@
             if (document.getElementById('filter-art').checked) categories.push('Art');
             if (document.getElementById('filter-rugs').checked) categories.push('Rugs');
             if (document.getElementById('filter-beds').checked) categories.push('Beds');
+            if (document.getElementById('filter-accessories').checked) categories.push('Accessories');
 
             // Get search filters
             const search = document.getElementById('filter-search').value;
@@ -3698,7 +3711,7 @@
             // Reset filter state
             inventoryFilters = {
                 statuses: ['IN', 'OUT', 'HOLD'],
-                categories: ['Seating', 'Tables', 'Lighting', 'Decor', 'Art', 'Rugs', 'Beds'],
+                categories: ['Seating', 'Tables', 'Lighting', 'Decor', 'Art', 'Rugs', 'Beds', 'Accessories'],
                 search: '',
                 room: ''
             };
@@ -7384,7 +7397,7 @@
                         <li>Make sure your <strong>first row contains column headers</strong> (e.g. "Item Name", "Category")</li>
                         <li>Column names don't need to match exactly — you'll map them in the next step</li>
                         ${isInv
-                            ? '<li>Status should be <strong>IN</strong>, <strong>OUT</strong>, or <strong>HOLD</strong> — anything else defaults to IN</li><li>Category should be one of: <strong>Seating, Tables, Lighting, Decor, Art, Rugs</strong></li>'
+                            ? '<li>Status should be <strong>IN</strong>, <strong>OUT</strong>, or <strong>HOLD</strong> — anything else defaults to IN</li><li>Category should be one of: <strong>Seating, Tables, Lighting, Decor, Art, Rugs, Beds, Accessories</strong></li>'
                             : '<li>Status should be <strong>active</strong>, <strong>consult-only</strong>, <strong>pending</strong>, or <strong>completed</strong></li><li>Dates should be formatted as <strong>YYYY-MM-DD</strong> (e.g. 2026-05-01)</li>'
                         }
                         <li>Empty rows are skipped automatically</li>
